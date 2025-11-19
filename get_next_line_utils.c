@@ -6,7 +6,7 @@
 /*   By: yorimek <yorimek@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/21 14:14:02 by root              #+#    #+#             */
-/*   Updated: 2025/11/18 17:26:25 by yorimek          ###   ########.fr       */
+/*   Updated: 2025/11/19 10:32:10 by yorimek          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,6 +79,8 @@ char	*ft_extract_new_lign(char *temp)
 	int		i;
 	int		lign_space;
 
+	if (!temp || !temp[0])
+		return (NULL);
 	i = 0;
 	lign_space = ft_check_new_lign(temp, '\n');
 	while (temp[i] && temp[i] != '\n')
@@ -93,10 +95,7 @@ char	*ft_extract_new_lign(char *temp)
 		i++;
 	}
 	if (lign_space)
-	{
-		lign[i] = '\n';
-		i++;
-	}
+		lign[i++] = '\n';
 	lign [i] = '\0';
 	return (lign);
 }
@@ -116,15 +115,15 @@ char	*ft_save_new_temp(char *temp)
 		free(temp);
 		return (NULL);
 	}
-	new_temp = (char *)malloc(sizeof(char) * (ft_strlen(temp) - i + 1));
+	new_temp = (char *)malloc(sizeof(char) * (ft_strlen(temp) - i));
 	if (!new_temp)
+	{
+		free (temp);
 		return (NULL);
+	}
 	i++;
 	while (temp[i])
-	{
-		new_temp[j] = temp[i++];
-		j++;
-	}
+		new_temp[j++] = temp[i++];
 	new_temp[j] = '\0';
 	free(temp);
 	return (new_temp);

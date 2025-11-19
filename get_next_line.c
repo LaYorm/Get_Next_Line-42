@@ -6,7 +6,7 @@
 /*   By: yorimek <yorimek@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/21 14:13:23 by root              #+#    #+#             */
-/*   Updated: 2025/11/18 17:35:58 by yorimek          ###   ########.fr       */
+/*   Updated: 2025/11/19 10:29:42 by yorimek          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,10 +46,10 @@ char	*ft_gnl_read(char *temp, int fd, char *buff)
 		{
 			free(buff);
 			ft_gnl_cleanup(&temp);
-			if (temp)
-				free (temp);
 			return (NULL);
 		}
+		if (n_bytes == 0)
+			break ;
 		buff[n_bytes] = '\0';
 		temp = ft_gnl_join(temp, buff);
 		if (!temp)
@@ -64,7 +64,7 @@ char	*ft_gnl_read(char *temp, int fd, char *buff)
 
 char	*get_next_line(int fd)
 {
-	static char	*temp;
+	static char	*temp = NULL;
 	char		*lign;
 	char		*buff;
 
@@ -84,6 +84,7 @@ char	*get_next_line(int fd)
 	if (!lign || lign[0] == '\0')
 	{
 		free (lign);
+		ft_gnl_cleanup(&temp);
 		return (NULL);
 	}
 	temp = ft_save_new_temp(temp);
@@ -94,17 +95,16 @@ char	*get_next_line(int fd)
 // int	main(void)
 // {
 // 	int fd = open("test.txt", O_RDONLY);
-// 	// char *line;
+// 	char *line;
 
 // 	if (fd == -1)
 // 		return (1);
-// 	// while ((line = get_next_line(fd)) != NULL)
-// 	// {
-// 	// 	printf("%s", line);
-// 	// 	printf("------------------\n");
-// 	// 	free(line);
-// 	// }
-// 	get_next_line(fd);
+// 	while ((line = get_next_line(fd)) != NULL)
+// 	{
+// 		printf("%s", line);
+// 		printf("------------------\n");
+// 		free(line);
+// 	}
 // 	close(fd);
 // 	return (0);
 // }

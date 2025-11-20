@@ -6,7 +6,7 @@
 /*   By: yorimek <yorimek@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/21 14:13:23 by root              #+#    #+#             */
-/*   Updated: 2025/11/19 10:29:42 by yorimek          ###   ########.fr       */
+/*   Updated: 2025/11/19 14:24:00 by yorimek          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,20 +91,20 @@ char	*get_next_line(int fd)
 	return (lign);
 }
 
-// #include <fcntl.h>
-// int	main(void)
-// {
-// 	int fd = open("test.txt", O_RDONLY);
-// 	char *line;
+#include <fcntl.h>
+int	main(void)
+{
+	int fd = open("test.txt", O_RDONLY);
+	char *line;
 
-// 	if (fd == -1)
-// 		return (1);
-// 	while ((line = get_next_line(fd)) != NULL)
-// 	{
-// 		printf("%s", line);
-// 		printf("------------------\n");
-// 		free(line);
-// 	}
-// 	close(fd);
-// 	return (0);
-// }
+	if (fd == -1)
+		return (1);
+	while ((line = get_next_line(fd)) != NULL)
+	{
+		printf("%s", line);
+		printf("------------------\n");
+		free(line);
+	}
+	close(fd);
+	return (0);
+}

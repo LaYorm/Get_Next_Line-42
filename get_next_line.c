@@ -5,106 +5,123 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: yorimek <yorimek@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/10/21 14:13:23 by root              #+#    #+#             */
-/*   Updated: 2025/11/19 14:24:00 by yorimek          ###   ########.fr       */
+/*   Created: 2025/11/24 10:39:34 by yorimek           #+#    #+#             */
+/*   Updated: 2025/11/24 18:04:08 by yorimek          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-int	ft_check_new_lign(char *temp, char c)
+char	*ft_read_file(int fd, char *stock)
 {
-	if (!temp)
-		return (0);
-	while (*temp)
-	{
-		if (*temp == c)
-			return (1);
-		temp++;
-	}
-	return (0);
-}
+	char	*buffer;
+	int		bytes_read;
 
-void	ft_gnl_cleanup(char **temp)
-{
-	if (*temp)
+	if (!stock)
+		stock = ft_calloc(1, 1);
+	buffer = (char *)malloc(sizeof(char) * (BUFFER_SIZE + 1));
+	if (!buffer)
+		return (NULL);
+	bytes_read = 1;
+	while (!ft_has_new_line(stock, '\n') && bytes_read > 0)
 	{
-		free(*temp);
-		*temp = NULL;
-	}	
-}
-
-char	*ft_gnl_read(char *temp, int fd, char *buff)
-{
-	ssize_t	n_bytes;
-
-	n_bytes = 1;
-	while (n_bytes && !ft_check_new_lign(temp, '\n'))
-	{
-		n_bytes = read(fd, buff, BUFFER_SIZE);
-		if (n_bytes < 0)
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read == -1)
 		{
-			free(buff);
-			ft_gnl_cleanup(&temp);
+			free(buffer);
+			free(stock);
 			return (NULL);
 		}
-		if (n_bytes == 0)
-			break ;
-		buff[n_bytes] = '\0';
-		temp = ft_gnl_join(temp, buff);
-		if (!temp)
-		{
-			free(buff);
-			return (NULL);
-		}
+		buffer[bytes_read] = '\0';
+		stock = ft_strjoin(stock, buffer);
 	}
-	free(buff);
-	return (temp);
+	free(buffer);
+	return (stock);
+}
+
+char	*ft_extract_line(char *str)
+{
+	char	*line;
+	int		i;
+
+	if (!str || str[0] == '\0')
+		return (NULL);
+	i = 0;
+	while (str[i] && str[i] != '\n')
+		i++;
+	line = (char *)malloc(sizeof(char) * (i + ft_has_new_line(str, '\n') + 1));
+	if (!line)
+		return (NULL);
+	i = 0;
+	while (str[i] && str[i] != '\n')
+	{
+		line[i] = str[i];
+		i++;
+	}
+	if (str[i] == '\n')
+	{
+		line[i] = '\n';
+		i++;
+	}
+	line[i] = '\0';
+	return (line);
+}
+
+char	*ft_save_rest(char *str)
+{
+	char	*save;
+	int		i;
+	int		j;
+
+	i = 0;
+	while (str[i] && str[i] != '\n')
+		i++;
+	if (!str[i])
+	{
+		free(str);
+		return (NULL);
+	}
+	save = (char *)malloc(sizeof(char) * (ft_strlen(str) - i + 1));
+	if (!save)
+		return (NULL);
+	i++;
+	j = 0;
+	while (str[i])
+		save[j++] = str[i++];
+	save[j] = '\0';
+	free(str);
+	return (save);
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*temp = NULL;
-	char		*lign;
-	char		*buff;
+	static char	*stock;
+	char		*line;
 
-	lign = NULL;
 	if (fd < 0 || BUFFER_SIZE < 1)
-	{
-		ft_gnl_cleanup(&temp);
 		return (NULL);
-	}
-	buff = (char *)malloc(sizeof(char) * (BUFFER_SIZE + 1));
-	if (!buff)
+	stock = ft_read_file(fd, stock);
+	if (!stock)
 		return (NULL);
-	temp = ft_gnl_read(temp, fd, buff);
-	if (!temp)
-		return (NULL);
-	lign = ft_extract_new_lign(temp);
-	if (!lign || lign[0] == '\0')
-	{
-		free (lign);
-		ft_gnl_cleanup(&temp);
-		return (NULL);
-	}
-	temp = ft_save_new_temp(temp);
-	return (lign);
+	line = ft_extract_line(stock);
+	stock = ft_save_rest(stock);
+	return (line);
 }
+// #include <fcntl.h>
+// #include <stdio.h>
+// int	main(void)
+// {
+// 	int fd = open("test.txt", O_RDONLY);
+// 	char *line;
 
-#include <fcntl.h>
-int	main(void)
-{
-	int fd = open("test.txt", O_RDONLY);
-	char *line;
-
-	if (fd == -1)
-		return (1);
-	while ((line = get_next_line(fd)) != NULL)
-	{
-		printf("%s", line);
-		printf("------------------\n");
-		free(line);
-	}
-	close(fd);
-	return (0);
-}
+// 	if (fd == -1)
+// 		return (1);
+// 	while ((line = get_next_line(fd)) != NULL)
+// 	{
+// 		printf("%s", line);
+// 		free(line);
+// 	}
+// 	printf("\n");
+// 	close(fd);
+// 	return (0);
+// }

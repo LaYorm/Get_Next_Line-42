@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: yorimek <yorimek@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/10/21 14:13:47 by root              #+#    #+#             */
-/*   Updated: 2025/11/19 10:00:21 by yorimek          ###   ########.fr       */
+/*   Created: 2025/11/24 17:11:43 by yorimek           #+#    #+#             */
+/*   Updated: 2025/11/24 17:12:01 by yorimek          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,23 +14,28 @@
 # define GET_NEXT_LINE_H
 
 # ifndef BUFFER_SIZE
-#  define BUFFER_SIZE 5
+#  define BUFFER_SIZE 3
 # endif
 
 // Includes
 
-# include <unistd.h>
 # include <stdlib.h>
+# include <unistd.h>
 # include <stdio.h>
 
-// Prototypes fcts
+//   Main Functions
 
-char		*get_next_line(int fd);
-char		*ft_gnl_dup(char *src);
-int			ft_strlen(char *str);
-char		*ft_gnl_join(char *lign, char *temp);
-int			ft_check_new_lign(char *temp, char c);
-char		*ft_extract_new_lign(char *temp);
-char		*ft_save_new_temp(char *temp);
+char	*get_next_line(int fd);
+char	*ft_read_file(int fd, char *stock);
+char	*ft_extract_line(char *str);
+char	*ft_save_rest(char *str);
+
+//    Utils functions
+
+void	*ft_calloc(size_t nmemb, size_t size);
+void	*ft_memset(void *pointer, int value, size_t count);
+int		ft_has_new_line(char	*str, int searchedChar);
+int		ft_strlen(char *str);
+char	*ft_strjoin(char *stock, char *buff);
 
 #endif

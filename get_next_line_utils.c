@@ -6,7 +6,7 @@
 /*   By: yorimek <yorimek@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/24 11:47:38 by yorimek           #+#    #+#             */
-/*   Updated: 2025/11/24 17:48:15 by yorimek          ###   ########.fr       */
+/*   Updated: 2025/11/25 13:52:17 by yorimek          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,15 +69,20 @@ char	*ft_strjoin(char *stock, char *buff)
 	int		j;
 	char	*temp;
 
+	if (!stock)
+	{
+    	stock = ft_calloc(1, 1);
+        if (!stock)
+            return (NULL);
+	}
+    if (!buff)
+		return (NULL);
 	temp = malloc(sizeof(char) * (ft_strlen(stock) + ft_strlen(buff)) + 1);
 	if (!temp)
 		return (NULL);
-	i = 0;
-	while (stock[i])
-	{
+	i = -1;
+	while (stock[++i])
 		temp[i] = stock[i];
-		i++;
-	}
 	j = 0;
 	while (buff[j])
 		temp[i++] = buff[j++];
